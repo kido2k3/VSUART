@@ -15,9 +15,8 @@ class vsuart_clock_cdc_base_test extends base_test;
     endfunction
 
     virtual function void build_phase(uvm_phase phase);
-        set_type_override_by_type(vsuart_base_seq::get_type(), vsuart_full_duplex_seq::get_type());
+        set_type_override_by_type(vsuart_base_seq::get_type(), vsuart_tx_irq_cdc_seq::get_type());
         super.build_phase(phase);
-        cfg.enable_continous = 1;
         cfg.set_sys_freq(sys_mhz);
         cfg.set_apb_freq(pclk_mhz);
     endfunction

@@ -50,6 +50,7 @@
 ../1_tb/uvm/seq/vsuart_tx_fifo_overflow_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_fifo_status_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_frame_formats_seq.sv
+../1_tb/uvm/seq/vsuart_tx_irq_cdc_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_irq_seq.sv
 ../1_tb/uvm/test/base_test.sv
 ../1_tb/uvm/test/vsuart_clock_cdc_base_test.sv
