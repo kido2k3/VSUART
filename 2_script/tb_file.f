@@ -43,6 +43,7 @@
 ../1_tb/uvm/seq/vsuart_rx_fifo_underflow_seq.sv
 ../1_tb/uvm/seq/vsuart_rx_frame_formats_seq.sv
 ../1_tb/uvm/seq/vsuart_rx_irq_seq.sv
+../1_tb/uvm/seq/vsuart_sta_rd_stall_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_basic_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_enable_disable_seq.sv
 ../1_tb/uvm/seq/vsuart_tx_fifo_overflow_seq.sv
@@ -68,6 +69,7 @@
 ../1_tb/uvm/test/vsuart_rx_fifo_underflow_test.sv
 ../1_tb/uvm/test/vsuart_rx_frame_formats_test.sv
 ../1_tb/uvm/test/vsuart_rx_irq_test.sv
+../1_tb/uvm/test/vsuart_sta_rd_stall_test.sv
 ../1_tb/uvm/test/vsuart_tx_basic_test.sv
 ../1_tb/uvm/test/vsuart_tx_enable_disable_test.sv
 ../1_tb/uvm/test/vsuart_tx_fifo_overflow_test.sv
