@@ -32,6 +32,7 @@
 ../1_tb/uvm/seq/vsuart_brg_range_seq.sv
 ../1_tb/uvm/seq/vsuart_csr_rw_access_seq.sv
 ../1_tb/uvm/seq/vsuart_full_duplex_seq.sv
+../1_tb/uvm/seq/vsuart_ifs_w1c_collision_seq.sv
 ../1_tb/uvm/seq/vsuart_irq_w1c_clear_seq.sv
 ../1_tb/uvm/seq/vsuart_pslverr_locked_write_seq.sv
 ../1_tb/uvm/seq/vsuart_reset_value_seq.sv
@@ -58,6 +59,7 @@
 ../1_tb/uvm/test/vsuart_clock_cdc_40m_39m_test.sv
 ../1_tb/uvm/test/vsuart_csr_rw_access_test.sv
 ../1_tb/uvm/test/vsuart_full_duplex_test.sv
+../1_tb/uvm/test/vsuart_ifs_w1c_collision_test.sv
 ../1_tb/uvm/test/vsuart_irq_w1c_clear_test.sv
 ../1_tb/uvm/test/vsuart_pslverr_locked_write_test.sv
 ../1_tb/uvm/test/vsuart_reset_value_test.sv
