@@ -20,22 +20,5 @@ interface sva_if;
   int unsigned n_frames;              // TX frames tracked up to the last stop bit
   int unsigned n_baud_checked;        // frames checked by A_TX_BAUD (target set)
 
-  function automatic void all_off();
-    rst_chk_en = 1'b0;
-    tx_chk_en  = 1'b0;
-    brg_chk_en = 1'b0;
-  endfunction
-
-  function automatic void all_on();
-    rst_chk_en = 1'b1;
-    tx_chk_en  = 1'b1;
-    brg_chk_en = 1'b1;
-  endfunction
-
-  function automatic string sprint();
-    return $sformatf("rst_chk_en=%0b tx_chk_en=%0b brg_chk_en=%0b sys_freq=%0d MHz target_baud=%0d tol=%.3f%% n_frames=%0d n_baud_checked=%0d",
-                     rst_chk_en, tx_chk_en, brg_chk_en, sys_freq_mhz, target_baud, baud_tol_pct,
-                     n_frames, n_baud_checked);
-  endfunction
 
 endinterface

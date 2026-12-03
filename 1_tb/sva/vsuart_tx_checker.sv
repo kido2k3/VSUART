@@ -47,7 +47,6 @@ module vsuart_tx_checker (
   function automatic void check_baud();
     real baud = sva.sys_freq_mhz * 1.0e6 / cyc;
     real err  = 100.0 * (baud - target) / target;
-    sva.n_baud_checked++;
     A_TX_BAUD: assert ((err < 0.0 ? -err : err) <= sva.baud_tol_pct)
       `uvm_info("TX_BAUD", $sformatf("PASS BSEL=%0d BRG=%0d: %.2f bps (%0d cycles/bit), target %0d bps, error %+.3f%% (tol %.3f%%)",
                 reg_mode[8], reg_brg[15:0], baud, cyc, target, err, sva.baud_tol_pct), UVM_LOW)
