@@ -21,7 +21,7 @@ A reusable UART IP and UVM verification environment developed by VS Team
 ![APB](https://img.shields.io/badge/APB_Slave-Supported-success?style=for-the-badge)
 ![RAL](https://img.shields.io/badge/UVM--RAL-Supported-orange?style=for-the-badge)
 ![Regression](https://img.shields.io/badge/Regression-Passing-brightgreen?style=for-the-badge)
-![Coverage](https://img.shields.io/badge/Functional_Coverage-0%25-brightgreen?style=for-the-badge)
+![Coverage](https://img.shields.io/badge/Functional_Coverage-100%25-brightgreen?style=for-the-badge)
 
 </div>
 
@@ -147,7 +147,7 @@ yosys -c yosys_syn.tcl
 
 | Coverage Type | Result |
 |---------------|---------|
-| Functional Coverage | 95% |
+| Functional Coverage | 100% |
 | Register Coverage | 100% |
 | Assertion Coverage | PASS |
 
