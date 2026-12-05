@@ -7,6 +7,7 @@
 ../0_rtl/common/bit_cnt.v
 ../0_rtl/common/cdc_unit.v
 ../0_rtl/common/cdc_unit_hs.v
+../0_rtl/common/cdc_unit_clr.v
 ../0_rtl/common/edge_det.v
 ../0_rtl/common/r1c_reg.v
 ../0_rtl/common/w1c_reg.v

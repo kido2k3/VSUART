@@ -92,9 +92,9 @@ module vsuart_tx_ctrl (
 //---------------------------------------------------------------------------
 	assign o_sta_trsta = i_tx_empty && r_st_cur == `IDLE;
 	assign o_sta_tista = r_st_cur == `IDLE;
-	assign o_ifs_txifs0 = o_tx_ren;
-	assign o_ifs_txifs1 = i_tx_empty && r_st_cur == `IDLE;
-	assign o_ifs_txifs2 = i_tx_empty && r_st_cur == `START_BIT;
+	assign o_ifs_txifs0 = o_tx_ren && i_tx_cken;
+	assign o_ifs_txifs1 = i_tx_empty && st_nxt == `IDLE && i_tx_cken;
+	assign o_ifs_txifs2 = i_tx_empty && r_st_cur == `START_BIT && i_tx_cken;
 //---------------------------------------------------------------------------
 endmodule
 //===========================================================================

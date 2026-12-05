@@ -63,7 +63,6 @@ module vsuart_sync_u2a #(
 	wire pos_ifs_rxifs2; 
     // fifo signal
     wire fifo_empty;
-    wire fifo_rst_n;
 //---------------------------------------------------------------------------
 	// edge_det start
 	edge_det #(.MODE(1)) u_ifs_txifs0(.clk(pclk), .rst_n(rst_n), .i_data(ifs_txifs0), .o_data(pos_ifs_txifs0));
@@ -75,17 +74,21 @@ module vsuart_sync_u2a #(
 	edge_det #(.MODE(1)) u_ifs_rxifs2(.clk(pclk), .rst_n(rst_n), .i_data(ifs_rxifs[2]), .o_data(pos_ifs_rxifs2));
 	edge_det #(.MODE(1)) u_sta_frerr(.clk(pclk), .rst_n(rst_n), .i_data(sta_frerr), .o_data(o_sta_frerr));
 	edge_det #(.MODE(1)) u_sta_prerr(.clk(pclk), .rst_n(rst_n), .i_data(sta_prerr), .o_data(o_sta_prerr));
-	edge_det #(.MODE(1)) u_sta_rbosta(.clk(pclk), .rst_n(rst_n), .i_data(sta_rbosta), .o_data(o_sta_rbosta));
+	// edge_det #(.MODE(1)) u_sta_rbosta(.clk(pclk), .rst_n(rst_n), .i_data(sta_rbosta), .o_data(o_sta_rbosta));
 	// cdc unit start
-	cdc_unit ifs_txifs0_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs0), .o_data(ifs_txifs0));
-	cdc_unit ifs_txifs1_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs1), .o_data(ifs_txifs1));
-	cdc_unit ifs_txifs2_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs2), .o_data(ifs_txifs2));
+	cdc_unit_clr u_ifs_txifs0_cdc(u_clk, rst_n, i_ifs_txifs0, pclk, rst_n, ifs_txifs0);
+	cdc_unit_clr u_ifs_txifs1_cdc(u_clk, rst_n, i_ifs_txifs1, pclk, rst_n, ifs_txifs1);
+	cdc_unit_clr u_ifs_txifs2_cdc(u_clk, rst_n, i_ifs_txifs2, pclk, rst_n, ifs_txifs2);
+	cdc_unit_clr sta_rbosta_cdc(u_clk, rst_n, i_sta_rbosta, pclk, rst_n, o_sta_rbosta);
+	// cdc_unit ifs_txifs0_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs0), .o_data(ifs_txifs0));
+	// cdc_unit ifs_txifs1_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs1), .o_data(ifs_txifs1));
+	// cdc_unit ifs_txifs2_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_ifs_txifs2), .o_data(ifs_txifs2));
 	cdc_unit sta_trsta_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_trsta), .o_data(o_sta_trsta));
 	cdc_unit sta_tista_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_tista), .o_data(o_sta_tista));
-	cdc_unit sta_frerr_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_frerr), .o_data(sta_frerr));
 	cdc_unit sta_prerr_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_prerr), .o_data(sta_prerr));
+	cdc_unit sta_frerr_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_frerr), .o_data(sta_frerr));
 	cdc_unit sta_rista_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_rista), .o_data(o_sta_rista));
-	cdc_unit sta_rbosta_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_rbosta), .o_data(sta_rbosta));
+	// cdc_unit_clr sta_rbosta_cdc(.clk(pclk), .rst_n(rst_n), .i_data(i_sta_rbosta), .o_data(sta_rbosta));
 	// cdc unit end
 	
 	// tx interrupt 

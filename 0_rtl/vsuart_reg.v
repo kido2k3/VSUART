@@ -308,7 +308,7 @@ module vsuart_reg #(
 		end else if (r_ready_clr_sta == 1 && ~is_sta_set)  begin
 			r_ready_clr_sta <= 0;
 		end else begin
-			r_ready_clr_sta <= i_reg_addr == `VSUART_STA_ADDR && ~i_reg_wen && is_sta_set;
+			r_ready_clr_sta <= i_reg_addr == `VSUART_STA_ADDR && i_reg_ren && is_sta_set;
 		end
 	end
 	// clear ready

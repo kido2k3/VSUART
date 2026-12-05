@@ -38,7 +38,7 @@ module vsuart_rx_fifo #(
     wire [P_PTR_W - 1 : 0] g_wptr; 
     wire [P_PTR_W - 1 : 0] g_rptr;
     // binary of read pointer in apb domain
-    wire [P_PTR_W - 2 : 0] b_rptr_sync;
+    wire [P_PTR_W - 2 : 0] b_wptr_sync;
     // counter for finding 3/4
     wire [P_PTR_W - 2 : 0] cnt;
     wire not_less_075;
@@ -47,13 +47,13 @@ module vsuart_rx_fifo #(
     // convert gray read pointer to bin in apb domain
     generate
         for(i=0; i<P_PTR_W-1; i=i+1) begin
-            assign b_rptr_sync[i] = ^(g_rptr_sync >> i);
+            assign b_wptr_sync[i] = ^(g_wptr_sync >> i);
         end
     endgenerate
     // counter
     // the remaining charater in fifo is [P_PTR_W - 2 : 0]
     // fifo full when [P_PTR_W - 1] = 1 and [P_PTR_W - 2 : 0] = 0
-    assign cnt = b_wptr - b_rptr_sync;
+    assign cnt = b_wptr_sync - b_rptr;
     // not less than 3/4
     assign not_less_075 =   (!o_empty && cnt==0) ? 1'b1 :
                             cnt >= DEPTH_075[P_PTR_W - 2 : 0];
