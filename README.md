@@ -65,68 +65,179 @@ add architechture diagram here
 add testbench architechture diagram here
 ---
 
-# 📁 Project Structure (T.B.D)
+# 📁 Project Structure
 
 ```text
-copy from tree
+VSUART
+├── 0_rtl
+│   ├── common
+│   │   ├── asc_fifo
+│   │   ├── bit_cnt.v
+│   │   ├── cdc_unit_hs.v
+│   │   ├── cdc_unit.v
+│   │   ├── edge_det.v
+│   │   ├── r1c_reg.v
+│   │   ├── w1c_reg.v
+│   │   └── wr_reg.v
+│   ├── vsuart_apb_slv.v
+│   ├── vsuart_define.v
+│   ├── vsuart_ifs.v
+│   ├── vsuart_reg.v
+│   ├── vsuart_rx_brg.v
+│   ├── vsuart_rx_checker.v
+│   ├── vsuart_rx_ctrl.v
+│   ├── vsuart_rx_fifo.v
+│   ├── vsuart_rx_s2p_shifter.v
+│   ├── vsuart_rx_start.v
+│   ├── vsuart_rx.v
+│   ├── vsuart_sync_a2u.v
+│   ├── vsuart_sync_u2a.v
+│   ├── vsuart_tx_brg.v
+│   ├── vsuart_tx_ctrl.v
+│   ├── vsuart_tx_gen.v
+│   ├── vsuart_tx_p2s_shifter.v
+│   ├── vsuart_tx_parity.v
+│   ├── vsuart_tx.v
+│   └── vsuart.v
+├── 1_tb
+│   ├── sva
+│   │   ├── sva_if.sv
+│   │   ├── vsuart_reset_checker.sv
+│   │   └── vsuart_tx_checker.sv
+│   ├── tb_vsuart.sv
+│   └── uvm
+│       ├── env
+│       ├── seq
+│       └── test
+├── 2_script
+│   ├── regress.sh
+│   ├── run.sh
+│   ├── src_file.f
+│   └── tb_file.f
+├── 3_third_party
+│   └── VLSI_COMMON
+├── 4_synth_sta
+│   ├── abc_hs.constr
+│   ├── sta.sh
+│   ├── summary.sh
+│   ├── vsuart_gate_hs_FF.v
+│   ├── vsuart_gate_hs_SS.v
+│   ├── vsuart_gate_hs_TT.v
+│   ├── vsuart_sta.sdc
+│   └── yosys_syn.tcl
+├── assets
+│   └── vsuart_logo.png
+├── .gitignore
+├── .gitmodules
+└── README.md
 ```
 
-### rtl/
-RTL implementation of UART IP.
+### 0_rtl/
+RTL of the UART IP: top level (`vsuart.v`), APB slave, register block, TX/RX paths, and APB/UART clock-domain synchronizers.
+`common/` holds reusable blocks (async FIFO, CDC units, W1C/R1C registers, edge detector, bit counter).
 
-### tb/
-UVM verification environment.
+### 1_tb/
+Testbench top (`tb_vsuart.sv`) and verification environment.
+- `sva/`: SystemVerilog assertion checkers (reset, TX).
+- `uvm/env/`: UVM environments (APB master, UART, clock/reset, interrupt, RAL, top-level VSUART env).
+- `uvm/seq/`: APB, UART, reset, and test sequences.
+- `uvm/test/`: UVM tests.
 
-### assertion/
-SystemVerilog Assertions used for protocol and functional checking.
+### 2_script/
+Simulation scripts: `run.sh` (compile/simulate a single test with VCS or Xcelium), `regress.sh` (run the full regression), and the `src_file.f`/`tb_file.f` filelists.
 
-### coverage/
-Functional coverage models and covergroups.
+### 3_third_party/
+`VLSI_COMMON` git submodule.
 
-### script/
-Simulation and regression automation scripts.
+### 4_synth_sta/
+Yosys synthesis script, SDC constraints, STA scripts, and the gate - level netlists for the TT/SS/FF corners.
 
-### regression/
-Regression testlists and reports.
-
-### doc/
-Design specification, verification plan, and architecture documents.
+### assets/
+Vietnamese Systemware team logo.
 
 ---
 
-# 🚀 Quick Start (T.B.D)
+# 🚀 Quick Start
 
-## Build (T.B.D)
+## Prerequisites
 
-```bash
-./run.sh -comp
-```
+| Flow | Tool |
+|------|------|
+| Simulation | Synopsys VCS (default) or Cadence Xcelium, with UVM 1.2 |
+| Lint check | Verilator |
+| Synthesis | Yosys |
+| STA | OpenSTA |
 
-## Run Single Test (T.B.D)
+## Simulation
 
-```bash
-./run.sh -test uart_tx_test
-```
-
-## Run with Waveform (T.B.D)
-
-```bash
-./run.sh -test uart_tx_test -wave
-```
-
-## Run Regression (T.B.D)
+All simulation commands run from `2_script/`:
 
 ```bash
-./run.sh -regress
+cd 2_script
+./run.sh -h                                  # show all options
 ```
-## Lint check
+
+| Option | Description |
+|--------|-------------|
+| `-vcs` / `-xrun` | Select simulator (default: VCS) |
+| `-c` / `-s` | Compile only / simulate only (default: both) |
+| `-w` | Dump waveform (`wave.vpd` for VCS, `waves.shm` for Xcelium) |
+| `-cov` | Enable functional coverage (Xcelium) |
+| `-seed <value>` | Fix the random seed (default: random) |
+| `-verb <value>` | UVM verbosity (default: `UVM_LOW`) |
+| `-gen` | Regenerate `src_file.f` and `tb_file.f`, then exit |
+
+The test name is the last argument.
+
+### Run a single test
+
+```bash
+./run.sh vsuart_tx_basic_test                # VCS
+./run.sh -xrun vsuart_tx_basic_test          # Xcelium
 ```
-verilator -Wall --lint-only -f ./src_file.f
+
+### Compile once, then run several tests
+
+```bash
+./run.sh -c
+./run.sh -s vsuart_tx_basic_test
+./run.sh -s vsuart_rx_basic_test
 ```
-## Synthesis
+
+### Rerun with waveform and a fixed seed
+
+```bash
+./run.sh -w -seed 12345 vsuart_rx_frame_formats_test
 ```
-yosys -c yosys_syn.tcl
+
+Logs are written to `2_script/log/<test>_<seed>.log`.
+### Run regression
+
+```bash
+./regress.sh                                 # VCS
+./regress.sh -xrun                           # Xcelium
 ```
+
+Every test in `1_tb/uvm/test/` (except `base_test`) runs once with a random seed. A test fails if its log has any `UVM_ERROR`/`UVM_FATAL` or the simulator exits with an error. Results are saved to `2_script/regression/summary.tsv`, and each test log is copied into `2_script/regression/`.
+
+## Lint
+
+```bash
+cd 2_script
+verilator -Wall --lint-only -f src_file.f
+```
+
+## Synthesis and STA
+
+Run from `4_synth_sta/` with `PDK_ROOT` set:
+
+```bash
+cd 4_synth_sta
+yosys -c yosys_syn.tcl                       # netlists for the TT/SS/FF corners
+./sta.sh                                     # STA for each corner
+./summary.sh                                 # area and timing violations per corner
+```
+
 ---
 # 📊 Test Results (T.B.D)
 
