@@ -106,34 +106,8 @@ Predictor-sampled UVM register coverage  integrated into RAL block and individua
 ```text
 VSUART
 ├── 0_rtl
-│   ├── common
-│   │   ├── asc_fifo
-│   │   ├── bit_cnt.v
-│   │   ├── cdc_unit_hs.v
-│   │   ├── cdc_unit.v
-│   │   ├── edge_det.v
-│   │   ├── r1c_reg.v
-│   │   ├── w1c_reg.v
-│   │   └── wr_reg.v
-│   ├── vsuart_apb_slv.v
+│   ├── vsuart_*
 │   ├── vsuart_define.v
-│   ├── vsuart_ifs.v
-│   ├── vsuart_reg.v
-│   ├── vsuart_rx_brg.v
-│   ├── vsuart_rx_checker.v
-│   ├── vsuart_rx_ctrl.v
-│   ├── vsuart_rx_fifo.v
-│   ├── vsuart_rx_s2p_shifter.v
-│   ├── vsuart_rx_start.v
-│   ├── vsuart_rx.v
-│   ├── vsuart_sync_a2u.v
-│   ├── vsuart_sync_u2a.v
-│   ├── vsuart_tx_brg.v
-│   ├── vsuart_tx_ctrl.v
-│   ├── vsuart_tx_gen.v
-│   ├── vsuart_tx_p2s_shifter.v
-│   ├── vsuart_tx_parity.v
-│   ├── vsuart_tx.v
 │   └── vsuart.v
 ├── 1_tb
 │   ├── sva
@@ -151,7 +125,6 @@ VSUART
 │   ├── src_file.f
 │   └── tb_file.f
 ├── 3_third_party
-│   └── VLSI_COMMON
 ├── 4_synth_sta
 │   ├── abc_hs.constr
 │   ├── synth.sh
@@ -160,26 +133,26 @@ VSUART
 │   ├── vsuart_gate_hs_TT.v
 │   ├── vsuart_sta.sdc
 │   └── yosys_syn.tcl
+├── 9_docs
+│   ├── VSUART_FunctionalSpec.pdf
+│   ├── VSUART_TestEnv.xlsx
+│   └── VSUART_Testplan.xlsx
 ├── assets
-│   └── vsuart_logo.png
-├── .gitignore
-├── .gitmodules
 └── README.md
 ```
 
 ### 0_rtl/
-RTL of the UART IP: top level (`vsuart.v`), APB slave, register block, TX/RX paths, and APB/UART clock-domain synchronizers.
-`common/` holds reusable blocks (async FIFO, CDC units, W1C/R1C registers, edge detector, bit counter).
+RTL of the UART IP: top level, APB slave, register block, TX/RX paths, and APB/UART clock-domain synchronizers.
 
 ### 1_tb/
-Testbench top (`tb_vsuart.sv`) and verification environment.
+Testbench top and verification environment.
 - `sva/`: SystemVerilog assertion checkers (reset, TX).
 - `uvm/env/`: UVM environments (APB master, UART, clock/reset, interrupt, RAL, top-level VSUART env).
 - `uvm/seq/`: APB, UART, reset, and test sequences.
 - `uvm/test/`: UVM tests.
 
 ### 2_script/
-Simulation scripts: `run.sh` (compile/simulate a single test with VCS or Xcelium), `regress.sh` (run the full regression), and the `src_file.f`/`tb_file.f` filelists.
+Simulation scripts: `run.sh` (compile/simulate a single test with VCS or Xcelium) and `regress.sh` (run the full regression).
 
 ### 3_third_party/
 `VLSI_COMMON` git submodule.
@@ -187,8 +160,11 @@ Simulation scripts: `run.sh` (compile/simulate a single test with VCS or Xcelium
 ### 4_synth_sta/
 Yosys synthesis script (`sky130_fd_sc_hs`), SDC constraints, pre-STA estimation scripts (`synth.sh`), and the gate-level netlists for the TT/SS/FF corners.
 
-### assets/
-Vietnamese Systemware team logo.
+### 9_docs/
+Project documentation.
+- `VSUART_FunctionalSpec.pdf`: functional specification: architecture overview, interfaces (system clock/reset, APB slave, UART, IFS), register map (`MODE`, `CR`, `STA`, `BRG`, `IE`, `IFS`), and usage (frame format, baud rate, parity/stop bits, error detection, interrupt control, TX/RX operation flow).
+- `VSUART_TestEnv.xlsx`: testbench architecture: environment overview and one sheet per component (`clk_rst_env`, `apb_mst_env`, `uart_env`, `ral_env`, `ifs_env`, `vsuart_base_seq`).
+- `VSUART_Testplan.xlsx`: verification plan: test scenarios, testlist, clock values, register default values, test items, and Q&A.
 
 ---
 
