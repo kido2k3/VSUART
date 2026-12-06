@@ -37,7 +37,7 @@ VSUART is a configurable UART IP developed in SystemVerilog and verified using t
 The project contains:
 
 -  **UART RTL Design :** 
-Full-duplex 16550-compatible UART core supporting dual clock domains (System clock and PCLK) with Cross domain clock synchronization. Features configurable 8/9-bit data, even/odd/no parity, 1/2 stop bits, $4\times$/$16\times$ oversampling, parameterized TX/RX FIFOs up to 128 entries, error detection, and three interrupt outputs.
+Full-duplex 16550-compatible UART core supporting dual clock domains (System clock and PCLK) with Cross domain clock synchronization. Features configurable 8/9-bit data, even/odd/no parity, 1/2 stop bits, $4\times$ / $16\times$ oversampling, parameterized TX/RX FIFOs up to 128 entries, error detection, and three interrupt outputs.
 
 -  **APB Slave Interface :** 
 AMBA APB4 slave interface supporting 32-bit accesses, byte strobes (PSTRB), and continuous FIFO read/write bursts at 0xFFFF. Manages control/status registers (RW, RO, W1C, R1C) and asserts PSLVERR on empty RX FIFO reads or illegal writes while enabled.
