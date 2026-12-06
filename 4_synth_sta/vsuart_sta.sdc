@@ -109,6 +109,7 @@ puts "kido: all violated hold time"
 report_checks \
     -path_delay min \
     -group_path_count 100000 \
+    -sort_by_slack \
     -format full_clock_expanded 
 # slack for hold time
 puts "kido: SUMMARY"

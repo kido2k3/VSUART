@@ -22,6 +22,9 @@ A reusable UART IP and UVM verification environment developed by VS Team
 ![RAL](https://img.shields.io/badge/UVM--RAL-Supported-orange?style=for-the-badge)
 ![Regression](https://img.shields.io/badge/Regression-Passing-brightgreen?style=for-the-badge)
 ![Coverage](https://img.shields.io/badge/Functional_Coverage-100%25-brightgreen?style=for-the-badge)
+![PDK](https://img.shields.io/badge/PDK-SkyWater_130nm-008080?style=for-the-badge)
+![Synthesis](https://img.shields.io/badge/Synthesis-Yosys-008080?style=for-the-badge)
+![Pre-STA](https://img.shields.io/badge/Pre--STA-OpenSTA-008080?style=for-the-badge)
 
 </div>
 
@@ -40,6 +43,7 @@ The project contains:
 - Assertion-Based Verification (SVA)
 - Functional Coverage
 - Automated Regression Flow
+- ASIC Synthesis (Yosys with `sky130_fd_sc_hs`) & Pre-STA Estimation (OpenSTA)
 
 ## RTL Features (T.B.D)
 - Configurable Baudrate Divider
@@ -118,8 +122,7 @@ VSUART
 │   └── VLSI_COMMON
 ├── 4_synth_sta
 │   ├── abc_hs.constr
-│   ├── sta.sh
-│   ├── summary.sh
+│   ├── synth.sh
 │   ├── vsuart_gate_hs_FF.v
 │   ├── vsuart_gate_hs_SS.v
 │   ├── vsuart_gate_hs_TT.v
@@ -150,7 +153,7 @@ Simulation scripts: `run.sh` (compile/simulate a single test with VCS or Xcelium
 `VLSI_COMMON` git submodule.
 
 ### 4_synth_sta/
-Yosys synthesis script, SDC constraints, STA scripts, and the gate - level netlists for the TT/SS/FF corners.
+Yosys synthesis script (`sky130_fd_sc_hs`), SDC constraints, pre-STA estimation scripts (`synth.sh`), and the gate-level netlists for the TT/SS/FF corners.
 
 ### assets/
 Vietnamese Systemware team logo.
@@ -165,8 +168,8 @@ Vietnamese Systemware team logo.
 |------|------|
 | Simulation | Synopsys VCS (default) or Cadence Xcelium, with UVM 1.2 |
 | Lint check | Verilator |
-| Synthesis | Yosys |
-| STA | OpenSTA |
+| Synthesis | Yosys (with SkyWater `sky130B` PDK) |
+| Pre-STA estimation | OpenSTA |
 
 ## Simulation
 
@@ -227,15 +230,13 @@ cd 2_script
 verilator -Wall --lint-only -f src_file.f
 ```
 
-## Synthesis and STA
+## Synthesis and pre-STA Estimation
 
-Run from `4_synth_sta/` with `PDK_ROOT` set:
+Run from `4_synth_sta/` with `PDK_ROOT` set (targeting `sky130B` / `sky130_fd_sc_hs`):
 
 ```bash
 cd 4_synth_sta
-yosys -c yosys_syn.tcl                       # netlists for the TT/SS/FF corners
-./sta.sh                                     # STA for each corner
-./summary.sh                                 # area and timing violations per corner
+./synth.sh                                   # run Yosys synthesis, OpenSTA pre-STA estimation, and print summary
 ```
 
 ---
@@ -271,23 +272,34 @@ Failed      : 0
 
 Pass Rate   : 100%
 ```
+
+## Synthesis and pre-STA Estimation Results
+
+Synthesized with Yosys using SkyWater `sky130_fd_sc_hs` (`FIFO_DEPTH = 128`) and evaluated with OpenSTA (`SYS_CYCLE = 7 ns`, `APB_CYCLE = 7.8 ns`):
+
+```
+Name                                |      Area (um2) |  Violated count
+--------------------------------------------------------------------------
+vsuart_gate_hs_TT.v                 |   146157.696000 |               0
+vsuart_gate_hs_SS.v                 |   146130.523200 |               0
+vsuart_gate_hs_FF.v                 |   145917.936000 |               0
+--------------------------------------------------------------------------
+```
+
 ---
-# 💬 Feedback (T.B.D)
+# 💬 Feedback
 
-Contributions, bug reports, and suggestions are welcome.
+Contributions, bug reports, and feature requests are welcome!
 
-If you have any questions or find issues, please create a GitHub Issue.
+If you encounter any issues or have questions about the RTL, UVM testbench, or synthesis/pre-STA flow, please open a **GitHub Issue** and include:
 
-Please include:
+- **Flow / Test name** (e.g., `vsuart_tx_basic_test` or `4_synth_sta/synth.sh`)
+- **Tool & version** (VCS / Xcelium / Verilator / Yosys / OpenSTA)
+- **Log file** (from `2_script/log/` or `4_synth_sta/`)
+- **Waveform** (if applicable)
+- **Steps to reproduce**
 
-- Test name
-- Simulator version
-- Error log
-- Waveform (if available)
-- Reproduction steps
 ---
-# 📜 License (T.B.D)
+# 📜 License
 
-This project is licensed under the MIT License.
-
-See LICENSE for more information.
+This project is licensed under the **MIT License** — see [LICENSE](./LICENSE) for details.

@@ -47,7 +47,9 @@ foreach tech $techs {
         yosys tee -a $LOG read_verilog ../0_rtl/vsuart_define.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/bit_cnt.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/edge_det.v
+        yosys tee -a $LOG read_verilog ../0_rtl/common/cdc_unit.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/cdc_unit_hs.v
+        yosys tee -a $LOG read_verilog ../0_rtl/common/cdc_unit_clr.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/r1c_reg.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/wr_reg.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/asc_fifo/fifo_mem.v
@@ -55,7 +57,6 @@ foreach tech $techs {
         yosys tee -a $LOG read_verilog ../0_rtl/common/asc_fifo/synchronizer.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/asc_fifo/rptr_handler.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/asc_fifo/asc_fifo.v
-        yosys tee -a $LOG read_verilog ../0_rtl/common/cdc_unit.v
         yosys tee -a $LOG read_verilog ../0_rtl/common/w1c_reg.v
         yosys tee -a $LOG read_verilog ../0_rtl/vsuart_tx_p2s_shifter.v
         yosys tee -a $LOG read_verilog ../0_rtl/vsuart_rx_s2p_shifter.v
