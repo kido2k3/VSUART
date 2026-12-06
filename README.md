@@ -36,37 +36,69 @@ VSUART is a configurable UART IP developed in SystemVerilog and verified using t
 
 The project contains:
 
-- UART RTL Design
-- APB Slave Register Interface
-- UVM Testbench
-- UVM Register Model (RAL)
-- Assertion-Based Verification (SVA)
-- Functional Coverage
-- Automated Regression Flow
-- ASIC Synthesis (Yosys with `sky130_fd_sc_hs`) & Pre-STA Estimation (OpenSTA)
+- 🔧 **UART RTL Design :** 
+Full-duplex 16550-compatible UART core supporting dual clock domains (System clock and PCLK) with Cross domain clock synchronization. Features configurable 8/9-bit data, even/odd/no parity, 1/2 stop bits, $4\times$/$16\times$ oversampling, parameterized TX/RX FIFOs up to 128 entries, error detection, and three interrupt outputs.
 
-## RTL Features (T.B.D)
-- Configurable Baudrate Divider
-- UART TX/RX Engine
-- Interrupt Generation
-- APB Slave Interface
-- Configurable Data Width
-- Parity Support
-- FIFO Support
+- 🔌 **APB Slave Register Interface :** 
+AMBA APB4 slave interface supporting 32-bit accesses, byte strobes (PSTRB), and continuous FIFO read/write bursts at 0xFFFF. Manages control/status registers (RW, RO, W1C, R1C) and asserts PSLVERR on empty RX FIFO reads or illegal writes while enabled.
 
-add architechture diagram here
+- 🧪 **UVM Testbench :** 
+Modular UVM verification environment featuring APB4 and UART serial agents, virtual sequencer, and a reference scoreboard. Supports full-duplex traffic, error injection (parity, framing, overflow), asynchronous resets, and end-to-end data integrity and interrupt checking across clock domains. (See more in Test_env.xlsx)
+
+- 🗂️ **UVM Register Model (RAL) :** 
+Explicitly predicted UVM RAL layer modeling 6 VSUART CSRs RW, RO, RC, W1C (see more in VSUART_FunctionalSpec.docx) with byte-lane (PSTRB) support and automatic mirror reset on rst_n release.(See more in Test_env.xlsx)
+
+- 🛡️ **Assertion-Based Verification (SVA) :** 
+SystemVerilog Assertions bound to RTL to verify reset states, serial frame timing, and baud rate accuracy in real time.
+
+- 📊 **Functional Coverage :** 
+Predictor-sampled UVM register coverage  integrated into RAL block and individual register classes, tracking valid byte-lane reads/writes, status flags, and interrupt cross-coverage.
+
+- ⚙️ **Automated Regression Flow :** 
+ supporting VCS and Xcelium . Automatically discovers and runs all UVM tests with random seeds and summarize and exports into a file.
+
+ - 🛠️ **ASIC Synthesis :**  (Yosys with `sky130_fd_sc_hs`) & Pre-STA Estimation (OpenSTA)
+
+---
+## RTL Features
+
+- **Configurable Baudrate Divider :** 
+  16-bit baud rate divisor with programmable `16x` or `4x` oversampling, supporting a wide range of baud rates derived from the system clock (40–200 MHz).
+- **UART TX/RX Engine :**
+  Dual-clock architecture with integrated clock domain crossing (CDC), start-bit edge detection, programmable `1` or `2` stop bits, and framing error detection.
+- **Interrupt Generation :**
+  Three active-high interrupt lines (TX, RX, and error) with individual enable masks, write-1-to-clear (`W1C`) status flags, and configurable TX/RX trigger modes.
+- **APB Slave Interface :**
+  AMBA APB4 slave interface (up to 72 MHz) supporting byte-lane strobes (`PSTRB`), continuous FIFO read/write bursts, and slave error (`PSLVERR`) protection on illegal accesses.
+- **Configurable Data Width :**
+  Supports `8-bit` and `9-bit` serial character frame formats.
+- **Parity Support :**
+  Hardware parity generation (TX) and checking (RX) supporting even, odd, or no parity modes, with automatic parity error flagging.
+- **FIFO Support :**
+  Parameterizable asynchronous TX and RX FIFOs (depths up to 128) bridging the bus and core clock domains, featuring empty, full, data-available, and RX overflow status indicators.
+
+<img src="./assets/vsuart_achitect.png" width="350" alt="VSUART Logo"/>
+
 ---
 ## Verification Features (T.B.D)
 
-- APB Agent
-- UART Agent
-- UVM Scoreboard
-- UVM Register Model
-- Assertions (SVA)
-- Functional Coverage
-- Regression Automation
+- **APB Agent :**
+  Active UVM master agent driving single and back-to-back APB4 transfers with byte-strobe (`PSTRB`) support and continuous FIFO accesses, capturing `PSLVERR` responses, and broadcasting transactions via a TLM analysis port.
+- **UART Agent :**
+  Configurable serial agent tracking dynamic frame formats (`8/9-bit` data, parity, `1/2` stop bits, and baud rate), driving RX stimulus, and monitoring TX serial frames.
+- **UVM Scoreboard :**
+  Full-duplex end-to-end checker collecting TLM transactions from the APB, UART, clock/reset, and interrupt agents alongside the register mirror to verify TX/RX data integrity, FIFO behavior, error flags, and interrupt handling.
+- **UVM Register Model :**
+  Explicit-prediction UVM RAL model with a byte-enable-aware APB adapter, register predictor, live configuration tracking for the scoreboard, and automatic hardware reset synchronization.
+- **Assertions (SVA) :**
+  Bound SystemVerilog Assertion checkers verifying register and output pin power-on reset (POR) values, unknown-free (`X/Z`) serial transmission, bit-edge alignment, and baud rate accuracy within tolerance.
+- **Functional Coverage :**
+  Predictor-sampled UVM coverage tracking register address-by-direction cross bins as well as byte-enable-filtered configuration fields, status bits, and `W1C` interrupt cross bins across all control and status registers.
+- **Regression Automation :**
+  Automated Bash regression flow supporting commercial simulators (VCS and Xcelium) to execute test suites with random seeds, parse UVM severity logs (`UVM_ERROR`/`UVM_FATAL`), and generate summary reports.
 
-add testbench architechture diagram here
+<img src="./assets/vsuart_tb_env.png" width="350" alt="VSUART Logo"/>
+
 ---
 
 # 📁 Project Structure
@@ -246,16 +278,40 @@ cd 4_synth_sta
 [pass]: https://img.shields.io/badge/PASS-brightgreen
 [fail]: https://img.shields.io/badge/FAIL-red
 
-| Test Name |  Purpose | Status |
-|------------|--|--------|
-| `uart_reset_test` | Verify DUT reset behavior and default register values. | ![][pass] |
-| `uart_tx_test` | Verify UART transmission path functionality. | ![][fail] |
-| `uart_rx_test` | Verify UART reception path functionality. | ![][pass] |
-| `uart_interrupt_test` | Verify interrupt generation and clearing mechanism. | ![][fail] |
-| `uart_fifo_test` | Verify TX/RX FIFO functionality, overflow and underflow scenarios. | ![][fail] |
-| `uart_parity_test` | Verify parity generation and parity error detection. |![][fail] |
-| `uart_random_test` | Randomized verification covering multiple UART configurations and corner cases. |![][pass] |
+| Test Name | Purpose | Status |
+|---|---|---|
+| `vsuart_apb_reset_test` | Verify APB slave recovery after PRESETn, including PRESETn in the middle of an APB transfer. | ![][pass] |
+| `vsuart_brg_boundary_140m_test` | Verify baud rate generation at the BRG limits (BRG=1, BRG=65535) and with the illegal value BRG=0 at 140 MHz sys_clk. | ![][pass] |
+| `vsuart_brg_boundary_test` | Verify baud rate generation at the BRG limits (BRG=1, BRG=65535) and with the illegal value BRG=0. | ![][pass] |
+| `vsuart_brg_range_140m_test` | Verify TX baud rate for the standard baud rates in 16x (BSEL=0) and 4x (BSEL=1) oversampling at 140 MHz sys_clk. | ![][pass] |
+| `vsuart_brg_range_test` | Verify TX baud rate for the standard baud rates in 16x (BSEL=0) and 4x (BSEL=1) oversampling. | ![][pass] |
+| `vsuart_clock_cdc_40m_39m_test` | Verify TX and RX data transfer between PCLK (39 MHz) and sys_clk (40 MHz) domains (minimum sys_clk, PCLK just below sys_clk). | ![][pass] |
+| `vsuart_clock_cdc_140m_10m_test` | Verify TX and RX data transfer between PCLK (10 MHz) and sys_clk (140 MHz) domains (large sys_clk/PCLK ratio). | ![][pass] |
+| `vsuart_clock_cdc_140m_100m_test` | Verify TX and RX data transfer between PCLK (100 MHz) and sys_clk (140 MHz) domains (maximum sys_clk, maximum PCLK). | ![][pass] |
+| `vsuart_clock_cdc_base_test` | Verify TX and RX data transfer between PCLK (72 MHz) and sys_clk (112 MHz) domains under default setup clocks. | ![][pass] |
+| `vsuart_csr_rw_access_test` | Verify register write/read-back with byte strobes, back-to-back APB transfers, RO and reserved bits. | ![][pass] | |
+| `vsuart_full_duplex_test` | Verify simultaneous transmission and reception with independent data streams. | ![][pass] |
+| `vsuart_irq_w1c_clear_test` | Verify write-1-to-clear of IFS bits and de-assertion of the interrupt pins. | ![][pass] |
+| `vsuart_pslverr_locked_write_test` | Verify PSLVERR when protected registers are written while UART is enabled. | ![][pass] |
+| `vsuart_reset_value_test` | Verify register reset values after power-on reset and after rst_n assertion during operation. | ![][pass] |
+| `vsuart_rx_basic_test` | Verify reception on rx, RX FIFO read via APB and back-to-back reception. | ![][pass] |
+| `vsuart_rx_baud_mismatch_test` | Verify reception with +-2% baud rate mismatch on rx. | ![][pass] |
+| `vsuart_rx_enable_disable_test` | Verify that rx is ignored while UEN[1]=0. | ![][pass] |
+| `vsuart_rx_error_detect_test` | Verify framing and parity error detection and read-to-clear of FRERR / PRERR. | ![][pass] |
+| `vsuart_rx_fifo_full_overflow_test` | Verify RX FIFO boundaries, the full interrupt (RXISEL=2'b11) and RX FIFO overflow (RBOSTA). | ![][pass] |
+| `vsuart_rx_fifo_underflow_test` | Verify PSLVERR on reading an empty RX FIFO. | ![][pass] |
+| `vsuart_rx_frame_formats_test` | Verify reception in all frame formats (8/9 data bits, none/even/odd parity, 1/2 stop bits). | ![][pass] |
+| `vsuart_rx_irq_test` | Verify RX interrupt generation for RXISEL=2'b0x and 2'b10. | ![][pass] |
+| `vsuart_sta_rd_stall_test` | Verify UART reception path functionality. | ![][pass] |
+| `vsuart_tx_basic_test` | Verify TX FIFO write via APB, the serial frame sequence on tx and back-to-back transmission. | ![][pass] |
+| `vsuart_tx_enable_disable_test` | Verify that clearing UEN[0] aborts transmission and clears TX FIFO. | ![][pass] |
+| `vsuart_tx_fifo_overflow_test` | Verify TX FIFO overflow: the extra character is dropped and TXIFS is set (TXISEL=2'b11). | ![][pass] |
+| `vsuart_tx_fifo_status_test` | Verify TX FIFO status flags from empty through full and back to empty (TBSTA, TISTA, TRSTA). | ![][pass] |
+| `vsuart_tx_frame_formats_test` | Verify transmission in all frame formats (8/9 data bits, none/even/odd parity, 1/2 stop bits). | ![][pass] |
+| `vsuart_tx_irq_test` | Verify TX interrupt generation for TXISEL=2'b00, 2'b10 and 2'b01. | ![][pass] |
+
 ## Coverage Summary (T.B.D)
+
 
 | Coverage Type | Result |
 |---------------|---------|
@@ -266,8 +322,8 @@ cd 4_synth_sta
 ## Regression Summary (T.B.D)
 
 ```text
-Total Tests : XX
-Passed      : XX
+Total Tests : 29
+Passed      : 29
 Failed      : 0
 
 Pass Rate   : 100%
